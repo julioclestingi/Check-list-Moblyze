@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checklist de Mudança - MOBLYZE</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root{
+      --primary:#5a67d8; --secondary:#7c3aed; --bg1:#667eea; --bg2:#764ba2;
+      --ok:#48bb78; --ok2:#38a169; --err:#f56565; --err2:#e53e3e;
+      --gray1:#f7fafc; --gray2:#edf2f7; --gray3:#e2e8f0; --text:#4a5568;
+    }
+    body{ font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 100%); min-height:100vh; padding:20px; }
+    .container{ max-width: 900px; margin: 0 auto; background:#fff; border-radius: 15px; box-shadow:0 20px 40px rgba(0,0,0,.1); overflow:hidden; }
+    .header{ background:linear-gradient(135deg,var(--primary) 0%,var(--secondary) 100%); color:#fff; padding:30px; text-align:center; }
+    .header h1{ font-size:2.2em; font-weight:800; letter-spacing:1px; margin-bottom:6px; }
+    .header p{ opacity:.9; }
+
+    .actions{ display:flex; gap:10px; justify-content:center; align-items:center; flex-wrap:wrap; padding:16px 20px; }
+    .btn{ border:none; border-radius:8px; padding:12px 20px; font-weight:700; cursor:pointer; transition:transform .2s ease, box-shadow .2s ease; }
+    .btn:focus-visible{ outline:3px solid rgba(90,103,216,.35); outline-offset:2px; }
+    .btn--save{ background:linear-gradient(135deg,var(--ok) 0%,var(--ok2) 100%); color:#fff; }
+    .btn--pdf{ background:linear-gradient(135deg,var(--primary) 0%,var(--secondary) 100%); color:#fff; }
+    .btn--export{ background:linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%); color:#fff; }
+    .btn:hover{ transform:translateY(-1px); box-shadow:0 6px 12px rgba(0,0,0,.15); }
+
+    .form-content{ padding: 26px; }
+    .section{ margin-bottom:28px; border-left:4px solid var(--primary); padding-left:18px; }
+    .section h2{ color:var(--text); margin-bottom:14px; font-size:1.2em; display:flex; align-items:center; gap:8px; }
+    .section h2::before{ content:""; width:8px; height:8px; background:var(--primary); border-radius:50%; }
+
+    .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:8px; }
+    .form-group{ display:flex; flex-direction:column; }
+    .form-group.full-width{ grid-column: span 2; }
+    label{ font-weight:600; color:var(--text); margin-bottom:6px; }
+    input, select, textarea{ padding:12px; border:2px solid var(--gray3); border-radius:8px; font-size:16px; transition:all .2s ease; }
+    input:focus, select:focus, textarea:focus{ border-color:var(--primary); outline:none; box-shadow:0 0 0 3px rgba(90,103,216,.12); }
+
+    .checkbox-group{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-top:8px; }
+    .checkbox-item{ display:flex; align-items:center; gap:12px; padding:12px; background:var(--gray1); border-radius:8px; border:2px solid transparent; transition:.2s; }
+    .checkbox-item:hover{ background:var(--gray2); border-color:var(--primary); }
+    .checkbox-item input[type="checkbox"]{ width:20px; height:20px; accent-color:var(--primary); }
+
+    .checklist-header, .checklist-item{ display:grid; grid-template-columns:3fr 1fr 3fr 2fr 84px; gap:8px; align-items:center; }
+    .checklist-header{ padding:12px; background:var(--primary); color:#fff; font-weight:800; border-radius:8px 8px 0 0; text-align:center; }
+    .checklist-item{ padding:10px 8px; background:var(--gray1); border:1px solid var(--gray3); border-top:none; transition:.2s; }
+    .checklist-item:nth-child(even){ background:var(--gray2); }
+    .checklist-item:hover{ background:#e6fffa; border-color:var(--primary); }
+    .item-input{ width:100%; font-size:14px; padding:8px; border:1px solid #cbd5e0; border-radius:6px; }
+    .qty-input{ width:70px; text-align:center; font-size:16px; font-weight:700; padding:8px; border:1px solid #cbd5e0; border-radius:6px; margin:0 auto; }
+    .photo-container{ display:flex; flex-direction:column; align-items:center; gap:6px; min-height:120px; justify-content:center; padding:6px; }
+    .photo-btn{ background:linear-gradient(135deg,var(--ok) 0%,var(--ok2) 100%); color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:800; min-width:74px; }
+    .image-preview{ max-width:160px; max-height:160px; min-width:120px; min-height:120px; border-radius:6px; object-fit:cover; border:2px solid var(--gray3); cursor:pointer; transition:.2s; box-shadow:0 2px 4px rgba(0,0,0,.1); }
+    .image-preview:hover{ transform:scale(1.04); border-color:var(--primary); box-shadow:0 6px 12px rgba(90,103,216,.25); }
+    .obs-input{ width:100%; min-height:38px; resize:vertical; font-size:12px; padding:8px; border:1px solid #cbd5e0; border-radius:6px; }
+    .delete-btn{ background:linear-gradient(135deg,var(--err) 0%,var(--err2) 100%); color:#fff; border:none; padding:8px; border-radius:8px; cursor:pointer; font-size:14px; font-weight:800; width:74px; height:36px; display:flex; align-items:center; justify-content:center; }
+
+    .signature-area{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:18px; }
+    .signature-box{ border:2px dashed #cbd5e0; padding:28px 16px; text-align:center; border-radius:8px; background:var(--gray1); }
+    .signature-box h4{ color:var(--text); margin-bottom:8px; }
+    .signature-line{ border-bottom:1px solid var(--text); margin:18px 0 8px 0; height:1px; }
+
+    .notification{ position:fixed; top:20px; right:20px; background:var(--ok); color:#fff; padding:14px 18px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,.15); z-index:1000; transform:translateX(400px); transition:transform .25s ease; max-width:320px; }
+    .notification.show{ transform:translateX(0); }
+    .notification.error{ background:var(--err); }
+
+    .social-icon {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 24px;
+      color: white;
+      text-decoration: none;
+      margin: 0 8px;
+      font-weight: bold;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+    .facebook-icon {
+      background: #1877f2;
+    }
+    .instagram-icon {
+      background: white;
+      border: 2px solid #e4405f;
+      color: #e4405f;
+      position: relative;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+    .instagram-icon::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 8px;
+      height: 8px;
+      border: 1.5px solid #e4405f;
+      border-radius: 50%;
+    }
+    .instagram-icon::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 2px;
+      height: 2px;
+      background: #e4405f;
+      border-radius: 50%;
+    }
+
+    .import-export { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+    .import-export h3 { margin-bottom: 10px; color: var(--text); }
+    .file-input { margin: 10px 0; }
+
+    @media print{
+      .actions, .btn, .delete-btn, .photo-btn, input[type=file], .import-export{ display:none !important; }
+      .checklist-header{ grid-template-columns:4fr 1fr 2fr 3fr !important; }
+      .checklist-item{ grid-template-columns:4fr 1fr 2fr 3fr !important; }
+      .image-preview{ max-width:60px !important; max-height:60px !important; }
+      
+      /* FORÇA primeira página completa */
+      .primeira-pagina{ 
+        page-break-after: always !important;
+        page-break-inside: avoid !important;
+      }
+      
+      /* Segunda página */
+      .checklist-section{ 
+        page-break-before: always !important; 
+      }
+      
+      /* Evitar quebras no meio das seções */
+      .section{ page-break-inside: avoid !important; }
+      .signature-area{ page-break-inside: avoid !important; }
+      .nota-parceiros{ page-break-inside: avoid !important; }
+      .footer-print{ page-break-inside: avoid !important; }
+      
+      /* Layout compacto mas legível */
+      body{ 
+        padding: 0 !important; 
+        background: white !important; 
+        font-size: 13px !important; 
+        line-height: 1.3 !important;
+      }
+      .container{ 
+        box-shadow: none !important; 
+        border-radius: 0 !important; 
+        max-width: none !important; 
+      }
+      
+      /* Header limpo */
+      .header{ 
+        padding: 20px !important;
+        margin-bottom: 15px !important;
+      }
+      .header h1{ font-size: 1.8em !important; margin-bottom: 5px !important; }
+      .header p{ font-size: 14px !important; }
+      
+      /* Conteúdo bem organizado */
+      .form-content{ 
+        padding: 20px !important;
+      }
+      
+      /* Seções com espaçamento adequado para mudanceiros */
+      .section{ 
+        margin-bottom: 20px !important; 
+        padding-left: 15px !important;
+      }
+      .section h2{ 
+        margin-bottom: 10px !important; 
+        font-size: 1.1em !important; 
+        font-weight: bold !important;
+      }
+      
+      /* Inputs legíveis */
+      input, textarea, select{ 
+        padding: 8px !important;
+        font-size: 13px !important;
+        border: 1px solid #666 !important; 
+        background: white !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      
+      /* Labels claros */
+      label{ 
+        font-size: 12px !important; 
+        margin-bottom: 4px !important; 
+        font-weight: bold !important; 
+        color: #333 !important;
+      }
+      
+      /* Grid organizado */
+      .form-grid{ 
+        gap: 12px !important; 
+        margin-bottom: 8px !important; 
+      }
+      
+      /* Checkboxes bem espaçados para facilitar leitura */
+      .checkbox-group{ 
+        gap: 8px !important; 
+        margin-top: 8px !important; 
+      }
+      .checkbox-item{ 
+        padding: 8px 10px !important; 
+        font-size: 12px !important; 
+        background: #f8f8f8 !important;
+        border: 1px solid #ddd !important;
+      }
+      .checkbox-item input[type="checkbox"]{ 
+        width: 16px !important; 
+        height: 16px !important; 
+        margin-right: 8px !important;
+      }
+      
+      /* Assinaturas bem definidas */
+      .signature-area{ 
+        gap: 20px !important; 
+        margin-top: 20px !important;
+      }
+      .signature-box{ 
+        padding: 20px 15px !important; 
+        border: 2px solid #333 !important;
+      }
+      .signature-box h4{ 
+        margin-bottom: 8px !important; 
+        font-size: 13px !important; 
+        font-weight: bold !important;
+      }
+      .signature-line{ 
+        margin: 15px 0 8px 0 !important; 
+        border-bottom: 2px solid #333 !important;
+      }
+      
+      /* Observações com espaço suficiente */
+      #observacoes-gerais{ 
+        min-height: 60px !important; 
+        font-size: 12px !important;
+      }
+    }
+
+    @media (max-width: 820px){ 
+      .form-grid{ grid-template-columns:1fr; } 
+      .form-group.full-width{ grid-column: span 1; } 
+      .signature-area{ grid-template-columns:1fr; }
+      
+      /* Otimizações para smartphone */
+      .container{ margin: 10px; border-radius: 10px; }
+      .header{ padding: 20px 15px; }
+      .header h1{ font-size: 1.8em; }
+      .form-content{ padding: 20px 15px; }
+      .section{ margin-bottom: 20px; padding-left: 15px; }
+      .checklist-header, .checklist-item{ 
+        grid-template-columns: 2fr 60px 80px 1fr 60px; 
+        gap: 5px; 
+        font-size: 14px;
+      }
+      .item-input, .obs-input{ font-size: 14px; }
+      .qty-input{ width: 50px; font-size: 14px; }
+      .image-preview{ max-width: 70px; max-height: 70px; min-width: 70px; min-height: 70px; }
+      .photo-btn{ font-size: 10px; padding: 6px 8px; min-width: 60px; }
+      .delete-btn{ width: 50px; height: 32px; font-size: 12px; }
+      .checkbox-item{ font-size: 14px; padding: 10px; }
+      .social-icon{ width: 28px; height: 28px; line-height: 28px; font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>MOBLYZE</h1>
+      <p>A SMART WAY TO PACK AND MOVE</p>
+    </header>
+
+    <div class="actions">
+      <button class="btn btn--export" onclick="exportarDados()">💾 Salvar Dados</button>
+      <input type="file" id="importarDados" accept=".json" style="display:none" onchange="importarDados(this)" />
+      <button class="btn btn--export" onclick="document.getElementById('importarDados').click()">📂 Carregar Dados</button>
+      <button class="btn btn--save" onclick="limparTudo()">🧹 Limpar Tudo</button>
+      <button class="btn btn--pdf" onclick="window.print()">📄 Salvar PDF</button>
+    </div>
+
+    <div class="import-export">
+      <h3>💡 Como usar:</h3>
+      <p><strong>💾 Salvar Dados:</strong> Baixa um arquivo com todos os dados preenchidos</p>
+      <p><strong>📂 Carregar Dados:</strong> Carrega um arquivo salvo anteriormente</p>
+      <p><strong>🧹 Limpar Tudo:</strong> Limpa todos os campos para começar novo checklist</p>
+    </div>
+
+    <main class="form-content">
+      <div class="primeira-pagina">
+        <section class="section" aria-labelledby="sec-infos">
+          <h2 id="sec-infos">📋 Informações da Mudança (Check List)</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="checklist-numero">Check List Nº:</label>
+              <input type="text" id="checklist-numero" inputmode="numeric" />
+            </div>
+            <div class="form-group">
+              <label for="data-mudanca">Data da Mudança:</label>
+              <input type="date" id="data-mudanca" onchange="sincronizarDataAssinatura()" />
+            </div>
+            <div class="form-group">
+              <label for="horario-inicio">Horário de Início:</label>
+              <input type="time" id="horario-inicio" />
+            </div>
+            <div class="form-group">
+              <label for="horario-termino">Horário de Término:</label>
+              <input type="time" id="horario-termino" />
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="sec-cliente">
+          <h2 id="sec-cliente">👤 Dados do Cliente</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="cliente-nome">Nome:</label>
+              <input type="text" id="cliente-nome" required oninput="atualizarAssinatura()" />
+            </div>
+            <div class="form-group">
+              <label for="cliente-telefone">Telefone:</label>
+              <input type="tel" id="cliente-telefone" inputmode="tel" />
+            </div>
+            <div class="form-group full-width">
+              <label for="cliente-email">Email:</label>
+              <input type="email" id="cliente-email" required />
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="sec-end">
+          <h2 id="sec-end">🗺 Endereços</h2>
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label for="endereco-origem">📍 Origem:</label>
+              <input type="text" id="endereco-origem" />
+            </div>
+            <div class="form-group full-width">
+              <label for="endereco-destino">🎯 Destino:</label>
+              <input type="text" id="endereco-destino" />
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="sec-servicos">
+          <h2 id="sec-servicos">🔧 Serviços a serem realizados</h2>
+          <div class="checkbox-group">
+            <label class="checkbox-item"><input type="checkbox" id="transporte" /> <span>Transporte</span></label>
+            <label class="checkbox-item"><input type="checkbox" id="embalagem" /> <span>Embalagens inteligentes</span></label>
+            <label class="checkbox-item"><input type="checkbox" id="montagem" /> <span>Montagem</span></label>
+            <label class="checkbox-item"><input type="checkbox" id="protecao" /> <span>Itens de proteção</span></label>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="sec-seguranca">
+          <h2 id="sec-seguranca">⚠️ Verificações de Segurança</h2>
+          <div class="checkbox-group">
+            <label class="checkbox-item"><input type="checkbox" id="frageis" /> <span>📦 Itens frágeis devidamente embalados</span></label>
+            <label class="checkbox-item"><input type="checkbox" id="etiquetas" /> <span>🏷️ Caixas etiquetadas com ambiente de destino</span></label>
+            <label class="checkbox-item"><input type="checkbox" id="peso" /> <span>⚖️ Distribuição equilibrada de peso no transporte</span></label>
+            <label class="checkbox-item"><input type="checkbox" id="protecao-manta" /> <span>🪑 Itens protegidos com manta/plástico bolha</span></label>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="sec-obs">
+          <h2 id="sec-obs">📝 Observações Gerais</h2>
+          <div class="form-group full-width">
+            <textarea id="observacoes-gerais" rows="4" placeholder="Digite aqui observações adicionais sobre a mudança..."></textarea>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="sec-assinaturas">
+          <h2 id="sec-assinaturas">✍️ Assinaturas</h2>
+          <div class="signature-area">
+            <div class="signature-box">
+              <h4>Cliente</h4>
+              <div class="signature-line"></div>
+              <p id="assinatura-cliente-nome">_________________</p>
+              <p>Data: <input type="date" id="data-assinatura-cliente" style="border:none; background:transparent; font-family:inherit; font-size:inherit;" /></p>
+            </div>
+            <div class="signature-box">
+              <h4>Responsável MOBLYZE</h4>
+              <div class="signature-line"></div>
+              <p>Nome: _________________</p>
+              <p>Data: <input type="date" id="data-assinatura-responsavel" style="border:none; background:transparent; font-family:inherit; font-size:inherit;" /></p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="section checklist-section" aria-labelledby="sec-check">
+        <h2 id="sec-check">📦 Checklist de Itens</h2>
+        <div class="checklist-header" role="row">
+          <div>Item</div>
+          <div>Qtd.</div>
+          <div>Foto</div>
+          <div>Observações</div>
+          <div>Ações</div>
+        </div>
+        <div id="checklist-container">
+          <!-- Itens serão adicionados dinamicamente -->
+        </div>
+        <div class="actions">
+          <button class="btn btn--save" onclick="adicionarItem()">➕ Adicionar Item</button>
+        </div>
+      </section>
+
+      <section class="section nota-parceiros">
+        <h2>💼 Nota aos Parceiros de Mudança</h2>
+        <p style="text-align: justify; line-height: 1.6; color: var(--text); font-size: 16px;">
+          A MOBLYZE não é uma empresa de mudança. Somos uma plataforma que conecta os melhores profissionais do mercado com clientes que buscam soluções práticas e inteligentes. Nosso objetivo é ser o seu aliado, ajudando você a conseguir mais clientes e mais serviços, sem competir com o que você faz de melhor. Aqui, você só foca no seu trabalho especializado enquanto nós cuidamos da conexão e da experiência com o cliente.
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer-print" style="background: #333; color: white; padding: 20px; text-align: center; margin-top: 30px; border-radius: 0;">
+      <p style="margin: 5px 0; font-weight: bold;">&copy; 2025 MOBLYZE. Todos os direitos reservados.</p>
+      <p style="margin: 5px 0;">Endereço: R. União, 364 - Parque União, Jundiaí - SP</p>
+      <p style="margin: 5px 0;">Telefone: (11) 98820-2771 | Email: oi@moblyze.com.br</p>
+      <p style="margin: 5px 0;">Nosso site: www.moblyze.com.br</p>
+      <p style="margin: 10px 0;">
+        Siga-nos:
+        <a href="https://www.facebook.com/profile.php?id=61578109103284#" class="social-icon facebook-icon" title="Facebook">f</a>
+        <a href="https://www.instagram.com/oimoblyze/" class="social-icon instagram-icon" title="Instagram"></a>
+      </p>
+      <p style="margin-top: 15px; font-style: italic; font-size: 14px; color: #48bb78;">
+        "Transformamos a mudança em uma experiência leve e inteligente. Quem serve, lidera!"
+      </p>
+    </footer>
+  </div>
+
+  <div id="notification" class="notification" aria-live="polite"></div>
+
+  <script>
+    // Função para mostrar notificações
+    function mostrarNotificacao(mensagem, tipo = 'sucesso') {
+      const notif = document.getElementById('notification');
+      notif.textContent = mensagem;
+      notif.className = 'notification';
+      if (tipo === 'erro') {
+        notif.classList.add('error');
+      }
+      notif.classList.add('show');
+      setTimeout(() => {
+        notif.classList.remove('show');
+      }, 3000);
+    }
+
+    // Função para atualizar nome na assinatura
+    function atualizarAssinatura() {
+      const nome = document.getElementById('cliente-nome').value;
+      const assinatura = document.getElementById('assinatura-cliente-nome');
+      
+      if (nome.trim() === '') {
+        assinatura.textContent = '_________________';
+      } else {
+        assinatura.textContent = nome;
+      }
+    }
+
+    // Função para sincronizar data da mudança com assinatura do cliente
+    function sincronizarDataAssinatura() {
+      const dataMudanca = document.getElementById('data-mudanca').value;
+      const dataAssinaturaCliente = document.getElementById('data-assinatura-cliente');
+      
+      if (dataMudanca && !dataAssinaturaCliente.value) {
+        dataAssinaturaCliente.value = dataMudanca;
+      }
+    }
+
+    // Função para adicionar item
+    function adicionarItem() {
+      const container = document.getElementById('checklist-container');
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'checklist-item';
+      
+      itemDiv.innerHTML = `
+        <div><input type="text" class="item-input" placeholder="Nome do item" /></div>
+        <div><input type="number" class="qty-input" value="1" min="0" max="99" /></div>
+        <div class="photo-container">
+          <button class="photo-btn" onclick="selecionarFoto(this)">📷 Foto</button>
+          <input type="file" accept="image/*" style="display:none;" onchange="processarFoto(this)" />
+        </div>
+        <div><textarea class="obs-input" placeholder="Observações..."></textarea></div>
+        <div><button class="delete-btn" onclick="excluirItem(this)" title="Excluir item">🗑️</button></div>
+      `;
+      
+      container.appendChild(itemDiv);
+      
+      // Focar no campo de nome do item
+      const nomeInput = itemDiv.querySelector('.item-input');
+      if (nomeInput) {
+        nomeInput.focus();
+      }
+    }
+
+    // Função para excluir item
+    function excluirItem(botao) {
+      if (confirm('Tem certeza que deseja excluir este item?')) {
+        const item = botao.closest('.checklist-item');
+        if (item) {
+          item.remove();
+          mostrarNotificacao('Item excluído!');
+        }
+      }
+    }
+
+    // Função para selecionar foto
+    function selecionarFoto(botao) {
+      const input = botao.parentElement.querySelector('input[type="file"]');
+      if (input) {
+        input.click();
+      }
+    }
+
+    // Função para processar foto
+    function processarFoto(input) {
+      const file = input.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const container = input.parentElement;
+        const botao = container.querySelector('.photo-btn');
+        
+        // Esconder botão e criar preview
+        if (botao) {
+          botao.style.display = 'none';
+        }
+        
+        // Remover preview anterior se existir
+        const previewAnterior = container.querySelector
